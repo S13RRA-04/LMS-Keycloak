@@ -1,0 +1,31 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.4
+    command: ["start"]
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9000:9000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3 | grep -q '200 OK'"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.5.0
+    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - ./cloudflared/edf5ed37-2981-40a3-bf23-b64f198cd76c.json:/etc/cloudflared/edf5ed37-2981-40a3-bf23-b64f198cd76c.json:ro
+    restart: unless-stopped
+    depends_on:
+      keycloak:
+        condition: service_healthy

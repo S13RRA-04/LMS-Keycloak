@@ -1,0 +1,5 @@
+.env
+.env.admin
+.env.bootstrap-admin
+exports/
+cloudflared/*.json

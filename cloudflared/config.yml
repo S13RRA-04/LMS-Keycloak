@@ -1,0 +1,7 @@
+tunnel: edf5ed37-2981-40a3-bf23-b64f198cd76c
+credentials-file: /etc/cloudflared/edf5ed37-2981-40a3-bf23-b64f198cd76c.json
+
+ingress:
+  - hostname: keycloak.cetu.online
+    service: http://keycloak:8080
+  - service: http_status:404
