@@ -47,6 +47,24 @@ Invoke-RestMethod "https://keycloak.cetu.online/realms/cetu/.well-known/openid-c
 Invoke-RestMethod "https://keycloak.cetu.online/realms/cetu/protocol/openid-connect/certs"
 ```
 
+## Passwordless emailed code lifetime
+
+The `cetu` realm should allow enough time for learners to receive and enter
+emailed login/action codes. Keycloak stores these as realm token/login
+lifespans. The production baseline is:
+
+- `accessCodeLifespanUserAction`: 900 seconds
+- `actionTokenGeneratedByUserLifespan`: 900 seconds
+- `actionTokenGeneratedByAdminLifespan`: 43200 seconds
+- `accessCodeLifespanLogin`: 1800 seconds
+
+Apply or re-apply the baseline from this directory with a host-local admin env
+file:
+
+```powershell
+.\scripts\set-login-code-lifespans.ps1 -EnvFile .env.bootstrap-admin
+```
+
 ## Admin access
 
 The local `.env.bootstrap-admin` file contains the temporary bootstrap admin
